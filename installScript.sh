@@ -13,8 +13,29 @@ fi
 
 
 cd linux;
+
+#this makes a list if it hasnt been made already. This is to catalog the used and non-used 
+modprobed-db list;
+
+
+
 KERNEL=kernel_2712;
 make ARCH=arm64 bcm2712_defconfig;
+
+make LSMOD=/home/dietpi/.local/share/modprobed-db/modprobed.db localmodconfig;
+
+echo 'IGNORE+=(bluetooth btbcm hci_uart)' >> /home/dietpi/.config/modprobed-db/modprobed-db.conf
+
+sed -i -E '/^(bluetooth|btbcm|hci_uart)$/d' /home/dietpi/.local/share/modprobed-db/modprobed.db
+
+allowedModules=/home/dietpi/.local/share/modprobed-db/modprobed.db
+
+
+
+sed -i -E '/^(zram|zsmalloc|lz4_compress|zstd_compress)$/d' "$allowedModules"
+
+printf '%s\n' zram zsmalloc lz4_compress zstd_compress >> "$allowedModules"
+
 
 
 CONFIG_LOCALVERSION="-v8-16k-EmuStation-Kernel";
